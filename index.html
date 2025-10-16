@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Finance Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1> Student Finance Tracker</h1>
+            <nav>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#transactions">Transactions</a>
+                <a href="#add">Add</a>
+                <a href="#settings">Settings</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Dashboard -->
+        <section id="dashboard">
+            <h2>Financial Overview</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Balance</h3>
+                    <p class="amount" id="total-balance">$0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>This Month</h3>
+                    <p class="amount" id="monthly-spent">$0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Top Category</h3>
+                    <p id="top-category">-</p>
+                </div>
+            </div>
+
+            <!-- Smart Budget Assistant -->
+            <div class="assistant">
+                <h3>Budget Assistant</h3>
+                <div id="budget-tips">
+                    <p>Add your first transaction to get personalized tips!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions -->
+        <section id="transactions">
+            <h2>Recent Transactions</h2>
+            <div class="search-bar">
+                <input type="text" id="search" placeholder="🔍 Search transactions... (try: /food/i)">
+                <small>Use regex patterns like /coffee|tea/ or /\d+\.\d{2}/</small>
+            </div>
+            <div id="transactions-list">
+                <p class="empty-state">No transactions yet. Add your first expense above!</p>
+            </div>
+        </section>
+
+        <!-- Add Transaction -->
+        <section id="add">
+            <h2>Add New Transaction</h2>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label>What was it for?</label>
+                    <input type="text" id="description" placeholder="Lunch, textbooks, etc." required>
+                    <small class="error" id="desc-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="amount" step="0.01" min="0" placeholder="0.00" required>
+                    <small class="error" id="amount-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category" required>
+                        <option value="Food">Food</option>
+                        <option value="Books">Books</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Entertainment"> Entertainment</option>
+                        <option value="Bills"> Bills</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <button type="submit"> Add Transaction</button>
+                <div id="form-feedback"></div>
+            </form>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings">
+            <h2>Settings</h2>
+            <div class="settings-grid">
+                <div class="setting">
+                    <h3>Monthly Budget</h3>
+                    <input type="number" id="monthly-budget" placeholder="500.00">
+                    <button onclick="updateBudget()">Set Budget</button>
+                </div>
+                
+                <div class="setting">
+                    <h3>Data Management</h3>
+                    <button onclick="exportData()">Export Data</button>
+                    <!-- <button onclick="importData()">📤 Import Data</button> -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="scripts/main.js"></script>
+</body>
+</html>
