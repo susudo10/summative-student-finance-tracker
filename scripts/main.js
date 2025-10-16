@@ -3,22 +3,17 @@ class FinanceTracker {
         this.transactions = this.loadData();
         this.monthlyBudget = 500;
         this.currentPage = 'dashboard'; // Track current page
-        this.init();
-    }
 
-    init() {
         this.setupEventListeners();
         this.render();
         this.setTodayDate();
-        this.showPage('dashboard'); // Show dashboard by default
+        this.showPage('about');
+         this.updateFormSubmission(); 
     }
 
+  
     setupEventListeners() {
-        // Form submission
-        document.getElementById('transaction-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.addTransaction();
-        });
+    
 
         // Real-time search with regex
         document.getElementById('search').addEventListener('input', (e) => {
@@ -44,57 +39,37 @@ class FinanceTracker {
         });
     }
 
-    // Page navigation logic
-    showPage(pageName) {
-        // Hide all pages
-        document.querySelectorAll('section').forEach(section => {
-            section.style.display = 'none';
-        });
+ showPage(pageName) {
+    // Hide all pages
+    document.querySelectorAll('section').forEach(section => {
+        section.classList.remove('active');
+    });
 
-        // Show the selected page
-        const targetPage = document.getElementById(pageName);
-        if (targetPage) {
-            targetPage.style.display = 'block';
-        }
-
-        // Update current page
-        this.currentPage = pageName;
-
-        // Update active nav link
-        document.querySelectorAll('nav a').forEach(link => {
-            link.style.background = '';
-            link.style.color = 'white';
-        });
-        
-        const activeLink = document.querySelector(`nav a[href="#${pageName}"]`);
-        if (activeLink) {
-            activeLink.style.background = 'rgba(255,255,255,0.3)';
-        }
-
-        // Refresh page-specific content
-        this.refreshPageContent(pageName);
+    // Show the selected page
+    const targetPage = document.getElementById(pageName);
+    if (targetPage) {
+        targetPage.classList.add('active');
     }
 
-    refreshPageContent(pageName) {
-        switch(pageName) {
-            case 'dashboard':
-                this.updateDashboard();
-                this.generateBudgetTips();
-                break;
-            case 'transactions':
-                this.renderTransactions(this.transactions);
-                break;
-            case 'add':
-                // Reset form and set today's date
-                document.getElementById('transaction-form').reset();
-                this.setTodayDate();
-                break;
-            case 'settings':
-                // Load current settings
-                document.getElementById('monthly-budget').value = this.monthlyBudget;
-                break;
-        }
+    // Update current page
+    this.currentPage = pageName;
+
+    // Update active nav link
+    document.querySelectorAll('nav a').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    const activeLink = document.querySelector(`nav a[href="#${pageName}"]`);
+    if (activeLink) {
+        activeLink.classList.add('active');
     }
+
+    // Refresh page-specific content
+    this.refreshPageContent(pageName);
+}
+
+
+
 
     // Advanced Regex Validation
     validateDescription(desc) {
@@ -132,37 +107,193 @@ class FinanceTracker {
         return true;
     }
 
-    addTransaction() {
-        const desc = document.getElementById('description').value.trim();
-        const amount = document.getElementById('amount').value;
-        const category = document.getElementById('category').value;
-        const date = document.getElementById('date').value;
 
-        if (!this.validateDescription(desc) || !this.validateAmount(amount)) {
-            this.showFeedback('Please fix validation errors', 'error');
-            return;
-        }
-
-        const transaction = {
-            id: Date.now(),
-            description: desc,
-            amount: parseFloat(amount),
-            category: category,
-            date: date,
-            createdAt: new Date().toISOString()
-        };
-
-        this.transactions.unshift(transaction);
-        this.saveData();
-        
-        // Show success message and redirect to transactions page
-        this.showFeedback('Transaction added successfully!', 'success');
-        
-        // Auto-navigate to transactions page after a delay
-        setTimeout(() => {
-            this.showPage('transactions');
-        }, 1500);
+startEdit(id) {
+    console.log('Starting edit for transaction:');
+    
+    const transaction = this.transactions.find(t => t.id == id);
+    if (!transaction) {
+        console.error('Transaction not found:', id);
+        return;
     }
+    
+    // Populate the form with transaction data
+    document.getElementById('description').value = transaction.description;
+    document.getElementById('amount').value = transaction.amount;
+    document.getElementById('category').value = transaction.category;
+    document.getElementById('date').value = transaction.date;
+    
+    // Store the transaction ID - DO NOT REMOVE THE TRANSACTION!
+    document.getElementById('transaction-form').setAttribute('data-editing-id', transaction.id);
+    
+    // Update UI for editing mode
+    const heading = document.querySelector('#add h2');
+    const submitButton = document.querySelector('#add button[type="submit"]');
+    
+    heading.textContent = 'Edit Transaction';
+    submitButton.textContent = '💾 Update Transaction';
+    submitButton.style.background = 'var(--success)';
+    
+    // Navigate to Add section
+    this.showPage('add');
+    this.showFeedback('Editing transaction. Make your changes and click "Update Transaction".', 'info');
+    
+    console.log('Edit mode started for transaction:', transaction);
+}
+
+updateTransaction() {
+    const form = document.getElementById('transaction-form');
+    const transactionId = form.getAttribute('data-editing-id');
+    
+    console.log('Updating transaction:', transactionId);
+    
+    const desc = document.getElementById('description').value.trim();
+    const amount = document.getElementById('amount').value;
+    const category = document.getElementById('category').value;
+    const date = document.getElementById('date').value;
+
+    // Validate fields
+    if (!this.validateAllFields(desc, amount, category, date)) {
+        this.showFeedback('Please fix validation errors', 'error');
+        return;
+    }
+
+    // Find the transaction index
+    const transactionIndex = this.transactions.findIndex(t => t.id == transactionId);
+    console.log('Found transaction at index:', transactionIndex);
+    
+    if (transactionIndex === -1) {
+        console.error('Transaction not found for update:', transactionId);
+        this.showFeedback('Transaction not found', 'error');
+        this.resetForm();
+        return;
+    }
+
+    // Update the existing transaction (don't create a new one!)
+    this.transactions[transactionIndex] = {
+        ...this.transactions[transactionIndex], // Keep existing properties
+        description: desc,
+        amount: parseFloat(amount),
+        category: category,
+        date: date,
+        updatedAt: new Date().toISOString()
+    };
+
+    console.log('Transaction updated:', this.transactions[transactionIndex]);
+    
+    this.saveData();
+    this.resetForm();
+    this.showFeedback('Transaction updated successfully!', 'success');
+    
+    // Navigate back to transactions
+    setTimeout(() => {
+        this.showPage('transactions');
+    }, 1500);
+}
+
+// Make sure you have this resetForm method:
+resetForm() {
+    const form = document.getElementById('transaction-form');
+    const heading = document.querySelector('#add h2');
+    const submitButton = document.querySelector('#add button[type="submit"]');
+    
+    // Clear form
+    form.reset();
+    form.removeAttribute('data-editing-id');
+    
+    // Reset UI to add mode
+    heading.textContent = 'Add New Transaction';
+    submitButton.textContent = '💾 Add Transaction';
+    submitButton.style.background = 'var(--primary)';
+    
+    // Set today's date
+    this.setTodayDate();
+    
+    // Clear errors
+    this.clearAllErrors();
+}
+// Update the form submission to handle both add and edit
+updateFormSubmission() {
+    const form = document.getElementById('transaction-form');
+    const originalSubmit = form.onsubmit;
+    
+    form.onsubmit = (e) => {
+        e.preventDefault();
+        
+        const isEditing = form.hasAttribute('data-editing-id');
+        if (isEditing) {
+            this.updateTransaction();
+        } else {
+            this.addTransaction();
+        }
+    };
+}
+
+
+
+// Clear all error messages
+clearAllErrors() {
+    const errorElements = document.querySelectorAll('.error');
+    errorElements.forEach(el => {
+        el.style.display = 'none';
+        el.textContent = '';
+    });
+}
+
+// Update the addTransaction method to use the reset
+addTransaction() {
+    const desc = document.getElementById('description').value.trim();
+    const amount = document.getElementById('amount').value;
+    const category = document.getElementById('category').value;
+    const date = document.getElementById('date').value;
+
+    if (!this.validateAllFields(desc, amount, category, date)) {
+        this.showFeedback('Please fix validation errors', 'error');
+        return;
+    }
+
+    const now = new Date().toISOString();
+    const transaction = {
+        id: `rec_${Date.now()}`,
+        description: desc,
+        amount: parseFloat(amount),
+        category: category,
+        date: date,
+        createdAt: now,
+        updatedAt: now
+    };
+
+    this.transactions.unshift(transaction);
+    this.saveData();
+    this.resetForm(); // Use reset instead of manual clear
+    this.showFeedback('Transaction added successfully!', 'success');
+    
+    setTimeout(() => {
+        this.showPage('transactions');
+    }, 1500);
+}
+
+// Update the refreshPageContent method to reset form when navigating to Add section
+refreshPageContent(pageName) {
+    switch(pageName) {
+        case 'dashboard':
+            this.updateDashboard();
+            this.generateBudgetTips();
+            break;
+        case 'transactions':
+            this.renderTransactions(this.transactions);
+            break;
+        case 'add':
+            // Only reset if we're not currently editing
+            if (!document.getElementById('transaction-form').hasAttribute('data-editing-id')) {
+                this.resetForm();
+            }
+            break;
+        case 'settings':
+            document.getElementById('monthly-budget').value = this.monthlyBudget;
+            break;
+    }
+}
 
     deleteTransaction(id) {
         if (confirm('Delete this transaction?')) {
@@ -172,6 +303,8 @@ class FinanceTracker {
             this.showFeedback('Transaction deleted', 'success');
         }
     }
+
+    
 
     // Smart Regex Search
     searchTransactions(query) {
@@ -258,30 +391,73 @@ class FinanceTracker {
         this.updateDashboard();
         this.generateBudgetTips();
     }
-
-    renderTransactions(transactions) {
-        const container = document.getElementById('transactions-list');
-        
-        if (transactions.length === 0) {
-            container.innerHTML = '<p class="empty-state">No transactions found</p>';
-            return;
-        }
-
-        container.innerHTML = transactions.map(transaction => `
-            <div class="transaction-item">
-                <div class="transaction-info">
-                    <div class="transaction-desc">${transaction.description}</div>
-                    <div class="transaction-meta">
-                        ${transaction.category} • ${new Date(transaction.date).toLocaleDateString()}
-                    </div>
-                </div>
-                <div class="transaction-amount">$${transaction.amount.toFixed(2)}</div>
-                <button class="delete-btn" onclick="tracker.deleteTransaction(${transaction.id})">
-                    Delete
-                </button>
-            </div>
-        `).join('');
+renderTransactions(transactions) {
+    const container = document.getElementById('transactions-list');
+    
+    if (transactions.length === 0) {
+        container.innerHTML = '<p class="empty-state">No transactions found</p>';
+        return;
     }
+
+    container.innerHTML = transactions.map(transaction => `
+        <div class="transaction-item">
+            <div class="transaction-info">
+                <div class="transaction-desc">${transaction.description}</div>
+                <div class="transaction-meta">
+                    ${transaction.category} • ${new Date(transaction.date).toLocaleDateString()}
+                </div>
+            </div>
+            <div class="transaction-amount">$${transaction.amount.toFixed(2)}</div>
+            <div class="transaction-actions">
+                <button class="edit-btn" onclick="tracker.startEdit('${transaction.id}')">Edit</button>
+                <button class="delete-btn" onclick="tracker.deleteTransaction('${transaction.id}')">Delete</button>
+            </div>
+        </div>
+    `).join('');
+}
+validateAllFields(desc, amount, category, date) {
+    let isValid = true;
+    
+    // Rule 1: Description - no leading/trailing spaces
+    if (!/^\S(?:.*\S)?$/.test(desc)) {
+        this.showFieldError('description', 'No leading or trailing spaces allowed');
+        isValid = false;
+    }
+    
+    // Rule 2: Amount - proper currency format
+    if (!/^(0|[1-9]\d*)(\.\d{1,2})?$/.test(amount)) {
+        this.showFieldError('amount', 'Must be positive number with up to 2 decimal places');
+        isValid = false;
+    }
+    
+    // Rule 3: Date - YYYY-MM-DD format
+    if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) {
+        this.showFieldError('date', 'Must be valid date in YYYY-MM-DD format');
+        isValid = false;
+    }
+    
+    // Rule 4: Category - letters, spaces, hyphens
+    if (!/^[A-Za-z]+(?:[ -][A-Za-z]+)*$/.test(category)) {
+        this.showFieldError('category', 'Only letters, spaces and hyphens allowed');
+        isValid = false;
+    }
+    
+    // Advanced Rule: Duplicate words in description
+    if (/\b(\w+)\s+\1\b/i.test(desc)) {
+        this.showFieldError('description', 'Duplicate words detected');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+showFieldError(field, message) {
+    const errorEl = document.getElementById(`${field}-error`);
+    if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.style.display = 'block';
+    }
+}
 
     updateDashboard() {
         const total = this.transactions.reduce((sum, t) => sum + t.amount, 0);
@@ -360,6 +536,9 @@ class FinanceTracker {
         };
         input.click();
     }
+
+
+
 }
 
 // Global functions for buttons

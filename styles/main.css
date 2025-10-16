@@ -42,6 +42,17 @@ header .container {
     align-items: center;
 }
 
+section {
+    display: none;
+}
+
+section.active {
+    display: block;
+}
+
+nav a.active {
+    background: rgba(255,255,255,0.3) !important;
+}
 nav a {
     color: white;
     text-decoration: none;
@@ -106,6 +117,18 @@ h2 {
     margin-bottom: 1rem;
 }
 
+
+.about-section {
+    background: var(--light);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--warning);
+}
+
+.about-section h3 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
 /* Forms */
 .form-group {
     margin-bottom: 1.5rem;
@@ -287,3 +310,4 @@ button:hover {
 .transaction-item {
     animation: slideIn 0.3s ease;
 }
+
