@@ -1,6 +1,6 @@
 # Student Finance Tracker
 
-A responsive web application for students to track expenses with advanced regex validation and search. **YOUTUBE LINK** [unlisted link](https://www.youtube.com/watch?v=WaITK5MpOfI)
+A responsive web application for students to track expenses with advanced regex validation and search. **YOUTUBE LINK** [unlisted link](https://www.youtube.com/watch?v=B_gb6JKwL1I)
 
 ---
 

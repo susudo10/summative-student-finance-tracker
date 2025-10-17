@@ -131,7 +131,7 @@ startEdit(id) {
     const submitButton = document.querySelector('#add button[type="submit"]');
     
     heading.textContent = 'Edit Transaction';
-    submitButton.textContent = '💾 Update Transaction';
+    submitButton.textContent = 'Update Transaction';
     submitButton.style.background = 'var(--success)';
     
     // Navigate to Add section
@@ -203,7 +203,7 @@ resetForm() {
     
     // Reset UI to add mode
     heading.textContent = 'Add New Transaction';
-    submitButton.textContent = '💾 Add Transaction';
+    submitButton.textContent = 'Add Transaction';
     submitButton.style.background = 'var(--primary)';
     
     // Set today's date
